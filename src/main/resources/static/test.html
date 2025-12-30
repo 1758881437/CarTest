@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>API测试页面</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { margin: 5px; padding: 10px; }
+        .result { margin: 10px 0; padding: 10px; border: 1px solid #ccc; white-space: pre-wrap; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+        .info { background: #d1ecf1; }
+    </style>
+</head>
+<body>
+<h1>🚗 停车场管理系统 API 测试</h1>
+
+<div>
+    <h3>1. 连接测试</h3>
+    <button onclick="testPing()">Ping</button>
+    <button onclick="testHealth()">健康检查</button>
+    <button onclick="testDatabase()">测试数据库</button>
+</div>
+
+<div>
+    <h3>2. 用户测试</h3>
+    <button onclick="testUser('admin')">查询admin</button>
+    <button onclick="testUser('jiang')">查询jiang</button>
+    <button onclick="testSession()">Session信息</button>
+</div>
+
+<div>
+    <h3>3. 登录测试</h3>
+    <input type="text" id="username" placeholder="用户名" value="admin" style="padding: 5px;">
+    <input type="password" id="password" placeholder="密码" value="123456" style="padding: 5px;">
+    <button onclick="login()">登录</button>
+    <button onclick="checkLogin()">检查登录</button>
+    <button onclick="getCurrentUser()">获取当前用户</button>
+    <button onclick="logout()">退出</button>
+</div>
+
+<div>
+    <h3>4. 快速测试</h3>
+    <button onclick="quickTest()">快速完整测试</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+    let testCount = 0;
+
+    function showResult(message, isSuccess = true, type = 'info') {
+        testCount++;
+        const div = document.createElement('div');
+        div.className = `result ${isSuccess ? (type === 'info' ? 'info' : 'success') : 'error'}`;
+        div.innerHTML = `<strong>测试${testCount}:</strong> ${message}`;
+        document.getElementById('result').appendChild(div);
+        div.scrollIntoView();
+    }
+
+    async function testPing() {
+        try {
+            const response = await fetch('/api/auth/ping');
+            const result = await response.json();
+            showResult(`Ping响应: ${JSON.stringify(result)}`, result.code === 200);
+        } catch (error) {
+            showResult(`Ping错误: ${error}`, false);
+        }
+    }
+
+    async function testHealth() {
+        try {
+            const response = await fetch('/api/auth/health');
+            const result = await response.json();
+            showResult(`健康检查: ${JSON.stringify(result, null, 2)}`, result.code === 200);
+        } catch (error) {
+            showResult(`健康检查错误: ${error}`, false);
+        }
+    }
+
+    async function testDatabase() {
+        try {
+            const response = await fetch('/api/auth/test-db');
+            const result = await response.json();
+            showResult(`数据库测试: ${JSON.stringify(result)}`, result.code === 200);
+        } catch (error) {
+            showResult(`数据库测试错误: ${error}`, false);
+        }
+    }
+
+    async function testUser(username) {
+        try {
+            const response = await fetch(`/api/auth/test-user/${username}`);
+            const result = await response.json();
+            showResult(`用户查询(${username}): ${JSON.stringify(result, null, 2)}`, result.code === 200);
+        } catch (error) {
+            showResult(`用户查询错误: ${error}`, false);
+        }
+    }
+
+    async function testSession() {
+        try {
+            const response = await fetch('/api/auth/session-info', {
+                credentials: 'include'
+            });
+            const result = await response.json();
+            showResult(`Session信息: ${JSON.stringify(result, null, 2)}`, true, 'info');
+        } catch (error) {
+            showResult(`Session信息错误: ${error}`, false);
+        }
+    }
+
+    async function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'include',
+                body: JSON.stringify({username, password})
+            });
+
+            const result = await response.json();
+            const success = result.code === 200;
+            showResult(`登录(${username}): ${JSON.stringify(result, null, 2)}`, success);
+
+            // 查看响应头
+            console.log('响应头:', response.headers.get('Set-Cookie'));
+
+        } catch (error) {
+            showResult(`登录错误: ${error}`, false);
+        }
+    }
+
+    async function checkLogin() {
+        try {
+            const response = await fetch('/api/auth/check', {
+                credentials: 'include'
+            });
+            const result = await response.json();
+            showResult(`登录检查: ${JSON.stringify(result)}`, true, 'info');
+        } catch (error) {
+            showResult(`检查错误: ${error}`, false);
+        }
+    }
+
+    async function getCurrentUser() {
+        try {
+            const response = await fetch('/api/auth/current', {
+                credentials: 'include'
+            });
+            const result = await response.json();
+            showResult(`当前用户: ${JSON.stringify(result, null, 2)}`, result.code === 200);
+        } catch (error) {
+            showResult(`获取用户错误: ${error}`, false);
+        }
+    }
+
+    async function logout() {
+        try {
+            const response = await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            const result = await response.json();
+            showResult(`退出: ${JSON.stringify(result)}`, result.code === 200);
+        } catch (error) {
+            showResult(`退出错误: ${error}`, false);
+        }
+    }
+
+    async function quickTest() {
+        testCount = 0;
+        document.getElementById('result').innerHTML = '';
+
+        // 按顺序执行测试
+        await testPing();
+        await testHealth();
+        await testDatabase();
+        await testUser('admin');
+        await testSession();
+
+        // 测试登录流程
+        await login();
+        await checkLogin();
+        await getCurrentUser();
+        await testSession();
+        await logout();
+        await checkLogin();
+
+        showResult('🎉 所有测试完成！', true, 'success');
+    }
+
+    // 页面加载时自动运行快速测试
+    window.onload = function() {
+        // quickTest();
+    };
+</script>
+</body>
+</html>

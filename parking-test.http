@@ -1,0 +1,14 @@
+### 1. 测试车辆入场接口（POST请求，传入车牌号参数）
+POST http://localhost:8080/parking/i?carNumber=京A12345
+
+### 2. 测试查询所有停车记录接口（GET请求，无参数）
+GET http://localhost:8080/parking/list
+
+### 3. 测试车辆出场接口（POST请求，传入车牌号参数）
+POST http://localhost:8080/parking/out?carNumber=京A12345
+
+### 4. 再次查询记录，验证出场是否生效（GET请求）
+GET http://localhost:8080/parking/list
+
+### 5. 测试不存在的车辆出场（边界测试，可选）
+POST http://localhost:8080/parking/out?carNumber=沪B67890

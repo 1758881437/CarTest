@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车位管理 - 停车场管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-menu a {
+            color: #666;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .nav-menu a.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        .user-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            padding: 5px 15px;
+            background: #f56c6c;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* 操作区域 */
+        .operations {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            background: #337ecc;
+        }
+
+        .btn-success {
+            background: #67C23A;
+        }
+
+        .btn-success:hover {
+            background: #5daf34;
+        }
+
+        .btn-danger {
+            background: #F56C6C;
+        }
+
+        .btn-danger:hover {
+            background: #e65050;
+        }
+
+        .btn-warning {
+            background: #E6A23C;
+        }
+
+        .btn-warning:hover {
+            background: #d4922b;
+        }
+
+        /* 筛选区域 */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 120px;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.free { background: #e8f5e9; color: #67C23A; }
+        .stat-icon.occupied { background: #ffebee; color: #F56C6C; }
+        .stat-icon.total { background: #e3f2fd; color: #409EFF; }
+        .stat-icon.rate { background: #fff3e0; color: #E6A23C; }
+
+        .stat-content h3 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 车位网格 */
+        .parking-grid {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .grid-header h3 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .zone-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .zone-tab {
+            padding: 5px 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .zone-tab.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        .spaces-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        /* 单个车位卡片 */
+        .space-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .space-card.free {
+            border-color: #67C23A;
+            background: #f8fff8;
+        }
+
+        .space-card.occupied {
+            border-color: #F56C6C;
+            background: #fff8f8;
+        }
+
+        .space-card.reserved {
+            border-color: #E6A23C;
+            background: #fffcf5;
+        }
+
+        .space-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .space-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .space-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            color: white;
+        }
+
+        .status-free { background: #67C23A; }
+        .status-occupied { background: #F56C6C; }
+        .status-reserved { background: #E6A23C; }
+
+        .space-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .space-details p {
+            margin: 3px 0;
+        }
+
+        .space-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .space-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* 表格视图 */
+        .table-view {
+            width: 100%;
+            border-collapse: collapse;
+            display: none;
+        }
+
+        .table-view th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            color: #666;
+            font-weight: normal;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table-view td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .table-view tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* 视图切换 */
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .view-btn {
+            padding: 5px 10px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .view-btn.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            min-width: 400px;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #409EFF;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            grid-column: 1 / -1;
+        }
+
+        /* 登录提示 */
+        .login-prompt {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+        }
+
+        .login-prompt a {
+            color: #409EFF;
+            text-decoration: none;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .operations {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group select, .filter-group input {
+                width: 100%;
+            }
+
+            .spaces-container {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .modal-content {
+                min-width: 90%;
+                margin: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 头部导航 -->
+<div class="header">
+    <div class="header-left">
+        <h1 style="margin:0; font-size:18px;">车位管理</h1>
+        <div class="nav-menu">
+            <a href="/home.html">🏠 首页</a>
+            <a href="/index.html">📝 停车记录</a>
+            <a href="/dashboard.html">📊 数据看板</a>
+            <a href="/parking-space.html" class="active">🅿️ 车位管理</a>
+            <a href="/fee-management.html">💰 收费管理</a>
+        </div>
+    </div>
+    <div>
+        <span class="user-info" id="username">未登录</span>
+        <button class="btn-logout" onclick="logout()">退出</button>
+    </div>
+</div>
+
+<!-- 主要内容区域 -->
+<div id="content">
+    <div class="container">
+        <!-- 操作区域 -->
+        <div class="operations">
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>区域：</label>
+                    <select id="filterZone" onchange="filterSpaces()">
+                        <option value="">全部区域</option>
+                        <option value="A区">A区</option>
+                        <option value="B区">B区</option>
+                        <option value="C区">C区</option>
+                        <option value="D区">D区</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>状态：</label>
+                    <select id="filterStatus" onchange="filterSpaces()">
+                        <option value="">全部状态</option>
+                        <option value="FREE">空闲</option>
+                        <option value="OCCUPIED">占用</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>搜索：</label>
+                    <input type="text" id="searchInput" placeholder="车位编号/车牌号"
+                           oninput="filterSpaces()">
+                </div>
+
+                <button class="btn" onclick="resetFilters()">🔄 重置筛选</button>
+            </div>
+
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="switchView('grid')">网格视图</button>
+                <button class="view-btn" onclick="switchView('table')">表格视图</button>
+            </div>
+
+            <button class="btn btn-success" onclick="showAddModal()">
+                ➕ 添加车位
+            </button>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-cards" id="statsCards">
+            <div class="stat-card">
+                <div class="stat-icon total">🅿️</div>
+                <div class="stat-content">
+                    <h3 id="totalSpaces">0</h3>
+                    <p>总车位数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon free">✅</div>
+                <div class="stat-content">
+                    <h3 id="freeSpaces">0</h3>
+                    <p>空闲车位</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon occupied">🚗</div>
+                <div class="stat-content">
+                    <h3 id="occupiedSpaces">0</h3>
+                    <p>占用车位</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon rate">📈</div>
+                <div class="stat-content">
+                    <h3 id="occupancyRate">0%</h3>
+                    <p>占用率</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 区域标签 -->
+        <div class="zone-tabs" id="zoneTabs">
+            <!-- 动态生成区域标签 -->
+        </div>
+
+        <!-- 网格视图 -->
+        <div class="parking-grid">
+            <div class="grid-header">
+                <h3>车位列表</h3>
+                <div class="view-toggle">
+                    <span id="resultCount">0</span> 个车位
+                </div>
+            </div>
+
+            <div id="spacesGrid" class="spaces-container">
+                <!-- 车位卡片动态生成 -->
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    加载中...
+                </div>
+            </div>
+
+            <!-- 表格视图 -->
+            <table class="table-view" id="spacesTable">
+                <thead>
+                <tr>
+                    <th>车位编号</th>
+                    <th>区域</th>
+                    <th>状态</th>
+                    <th>车牌号</th>
+                    <th>车型</th>
+                    <th>入场时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="spacesTableBody">
+                <!-- 表格数据动态生成 -->
+                </tbody>
+            </table>
+
+            <!-- 空状态 -->
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <p>暂无车位数据</p>
+                <p style="font-size:12px; color:#999;">点击"添加车位"按钮创建车位</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 登录提示 -->
+<div id="loginPrompt" style="display:none;">
+    <div class="login-prompt">
+        <h2>请先登录</h2>
+        <p>您需要登录后才能管理车位</p>
+        <p><a href="/login.html">点击前往登录页面</a></p>
+    </div>
+</div>
+
+<!-- 添加车位模态框 -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">添加车位</div>
+            <button class="modal-close" onclick="closeAddModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>车位编号 *</label>
+                <input type="text" id="newSpaceNumber" placeholder="如：A01、B02">
+            </div>
+            <div class="form-group">
+                <label>区域 *</label>
+                <select id="newZone">
+                    <option value="A区">A区</option>
+                    <option value="B区">B区</option>
+                    <option value="C区">C区</option>
+                    <option value="D区">D区</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>初始状态</label>
+                <select id="newStatus">
+                    <option value="FREE">空闲</option>
+                    <option value="OCCUPIED">占用</option>
+                </select>
+            </div>
+            <div id="occupiedFields" style="display:none;">
+                <div class="form-group">
+                    <label>车牌号</label>
+                    <input type="text" id="newCarNumber" placeholder="如：京A12345">
+                </div>
+                <div class="form-group">
+                    <label>车型</label>
+                    <select id="newCarType">
+                        <option value="小型车">小型车</option>
+                        <option value="大型车">大型车</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeAddModal()">取消</button>
+            <button class="btn btn-success" onclick="addParkingSpace()">确认添加</button>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑车位模态框 -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">编辑车位</div>
+            <button class="modal-close" onclick="closeEditModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editSpaceId">
+            <div class="form-group">
+                <label>车位编号</label>
+                <input type="text" id="editSpaceNumber" readonly>
+            </div>
+            <div class="form-group">
+                <label>区域</label>
+                <select id="editZone">
+                    <option value="A区">A区</option>
+                    <option value="B区">B区</option>
+                    <option value="C区">C区</option>
+                    <option value="D区">D区</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>状态</label>
+                <select id="editStatus" onchange="toggleEditCarFields()">
+                    <option value="FREE">空闲</option>
+                    <option value="OCCUPIED">占用</option>
+                </select>
+            </div>
+            <div id="editOccupiedFields" style="display:none;">
+                <div class="form-group">
+                    <label>车牌号</label>
+                    <input type="text" id="editCarNumber" placeholder="如：京A12345">
+                </div>
+                <div class="form-group">
+                    <label>车型</label>
+                    <select id="editCarType">
+                        <option value="小型车">小型车</option>
+                        <option value="大型车">大型车</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeEditModal()">取消</button>
+            <button class="btn btn-danger" onclick="deleteParkingSpace()">删除</button>
+            <button class="btn btn-success" onclick="updateParkingSpace()">保存修改</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 全局变量
+    let allSpaces = [];
+    let currentView = 'grid';
+    let currentZone = '';
+
+    // 页面加载时检查登录状态
+    window.onload = async function() {
+        await checkLoginStatus();
+        if (await isLoggedIn()) {
+            await loadParkingSpaces();
+            // 自动刷新数据（每30秒）
+            setInterval(async () => {
+                if (await isLoggedIn()) {
+                    await loadParkingSpaces();
+                }
+            }, 30000);
+        }
+    };
+
+    // 检查登录状态
+    async function checkLoginStatus() {
+        try {
+            const response = await fetch('/api/auth/check');
+            const result = await response.json();
+
+            if (result.data === true) {
+                // 已登录，加载用户信息
+                await loadUserInfo();
+                document.getElementById('content').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+            } else {
+                // 未登录
+                document.getElementById('content').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('loginPrompt').style.display = 'block';
+        }
+    }
+
+    // 检查是否登录
+    async function isLoggedIn() {
+        try {
+            const response = await fetch('/api/auth/check');
+            const result = await response.json();
+            return result.data === true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    // 加载用户信息
+    async function loadUserInfo() {
+        try {
+            const response = await fetch('/api/auth/current');
+            const result = await response.json();
+            if (result.code === 200) {
+                const user = result.data;
+                document.getElementById('username').textContent =
+                    `${user.realName || user.username} (${user.role === 'admin' ? '管理员' : '用户'})`;
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error);
+        }
+    }
+
+    // 加载车位数据
+    async function loadParkingSpaces() {
+        try {
+            // 显示加载状态
+            const gridContainer = document.getElementById('spacesGrid');
+            gridContainer.innerHTML = '<div class="loading"><div class="loading-spinner"></div>加载中...</div>';
+
+            // 获取所有车位
+            const response = await fetch('/api/parking/spaces');
+            allSpaces = await response.json();
+
+            // 更新统计信息
+            updateStats(allSpaces);
+
+            // 更新区域标签
+            updateZoneTabs(allSpaces);
+
+            // 显示车位
+            displaySpaces(allSpaces);
+
+        } catch (error) {
+            console.error('加载车位数据失败:', error);
+            document.getElementById('spacesGrid').innerHTML =
+                '<div class="empty-state"><p style="color:#f56c6c;">加载失败，请刷新重试</p></div>';
+        }
+    }
+
+    // 更新统计信息
+    function updateStats(spaces) {
+        const total = spaces.length;
+        const free = spaces.filter(s => s.status === 'FREE').length;
+        const occupied = spaces.filter(s => s.status === 'OCCUPIED').length;
+        const occupancyRate = total > 0 ? ((occupied / total) * 100).toFixed(1) : 0;
+
+        document.getElementById('totalSpaces').textContent = total;
+        document.getElementById('freeSpaces').textContent = free;
+        document.getElementById('occupiedSpaces').textContent = occupied;
+        document.getElementById('occupancyRate').textContent = occupancyRate + '%';
+    }
+
+    // 更新区域标签
+    function updateZoneTabs(spaces) {
+        const zoneTabs = document.getElementById('zoneTabs');
+        const zones = [...new Set(spaces.map(s => s.zone))].sort();
+
+        let html = '<div class="zone-tab" onclick="filterByZone(\'\')">全部区域</div>';
+        zones.forEach(zone => {
+            const count = spaces.filter(s => s.zone === zone).length;
+            const activeClass = currentZone === zone ? ' active' : '';
+            html += `<div class="zone-tab${activeClass}" onclick="filterByZone('${zone}')">
+                        ${zone} (${count})
+                    </div>`;
+        });
+
+        zoneTabs.innerHTML = html;
+    }
+
+    // 按区域筛选
+    function filterByZone(zone) {
+        currentZone = zone;
+
+        // 更新标签状态
+        document.querySelectorAll('.zone-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        if (zone === '') {
+            document.querySelectorAll('.zone-tab')[0].classList.add('active');
+        } else {
+            [...document.querySelectorAll('.zone-tab')].find(t =>
+                t.textContent.includes(zone)
+            ).classList.add('active');
+        }
+
+        // 应用所有筛选条件
+        filterSpaces();
+    }
+
+    // 显示车位（网格视图）
+    function displaySpaces(spaces) {
+        if (spaces.length === 0) {
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('spacesGrid').style.display = 'none';
+            document.getElementById('spacesTable').style.display = 'none';
+            document.getElementById('resultCount').textContent = '0';
+            return;
+        }
+
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('resultCount').textContent = spaces.length;
+
+        if (currentView === 'grid') {
+            displayGrid(spaces);
+        } else {
+            displayTable(spaces);
+        }
+    }
+
+    // 网格视图
+    function displayGrid(spaces) {
+        const gridContainer = document.getElementById('spacesGrid');
+        gridContainer.style.display = 'grid';
+        document.getElementById('spacesTable').style.display = 'none';
+
+        let html = '';
+
+        spaces.forEach(space => {
+            const statusText = space.status === 'FREE' ? '空闲' : '占用';
+            const statusClass = space.status === 'FREE' ? 'free' : 'occupied';
+            const statusLabel = space.status === 'FREE' ? 'status-free' : 'status-occupied';
+
+            html += `
+                <div class="space-card ${statusClass}" data-id="${space.id}">
+                    <div class="space-header">
+                        <div class="space-number">${space.spaceNumber}</div>
+                        <span class="space-status ${statusLabel}">${statusText}</span>
+                    </div>
+                    <div class="space-details">
+                        <p><strong>区域：</strong>${space.zone}</p>
+                        ${space.carNumber ? `<p><strong>车牌：</strong>${space.carNumber}</p>` : ''}
+                        ${space.carType ? `<p><strong>车型：</strong>${space.carType}</p>` : ''}
+                        ${space.entryTime ? `<p><strong>入场：</strong>${formatTime(space.entryTime)}</p>` : ''}
+                    </div>
+                    <div class="space-actions">
+                        ${space.status === 'OCCUPIED' ?
+                `<button class="btn" onclick="freeSpace(${space.id}, '${space.spaceNumber}')">
+                                释放
+                            </button>` :
+                `<button class="btn" onclick="occupySpace(${space.id})">
+                                占用
+                            </button>`
+            }
+                        <button class="btn btn-warning" onclick="editSpace(${space.id})">
+                            编辑
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        gridContainer.innerHTML = html;
+    }
+
+    // 表格视图
+    function displayTable(spaces) {
+        const tableBody = document.getElementById('spacesTableBody');
+        document.getElementById('spacesGrid').style.display = 'none';
+        document.getElementById('spacesTable').style.display = 'table';
+
+        let html = '';
+
+        spaces.forEach(space => {
+            const statusText = space.status === 'FREE' ? '空闲' : '占用';
+            const statusColor = space.status === 'FREE' ? '#67C23A' : '#F56C6C';
+
+            html += `
+                <tr>
+                    <td><strong>${space.spaceNumber}</strong></td>
+                    <td>${space.zone}</td>
+                    <td><span style="color:${statusColor}">${statusText}</span></td>
+                    <td>${space.carNumber || '-'}</td>
+                    <td>${space.carType || '-'}</td>
+                    <td>${space.entryTime ? formatTime(space.entryTime) : '-'}</td>
+                    <td>
+                        <button class="btn" style="padding: 4px 8px; font-size:12px;"
+                                onclick="${space.status === 'OCCUPIED' ?
+                `freeSpace(${space.id}, '${space.spaceNumber}')` :
+                `occupySpace(${space.id})`}">
+                            ${space.status === 'OCCUPIED' ? '释放' : '占用'}
+                        </button>
+                        <button class="btn btn-warning" style="padding: 4px 8px; font-size:12px;"
+                                onclick="editSpace(${space.id})">
+                            编辑
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableBody.innerHTML = html;
+    }
+
+    // 筛选车位
+    function filterSpaces() {
+        const zoneFilter = document.getElementById('filterZone').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const searchFilter = document.getElementById('searchInput').value.toLowerCase();
+
+        let filtered = allSpaces;
+
+        // 区域筛选
+        if (zoneFilter) {
+            filtered = filtered.filter(space => space.zone === zoneFilter);
+        }
+
+        // 状态筛选
+        if (statusFilter) {
+            filtered = filtered.filter(space => space.status === statusFilter);
+        }
+
+        // 搜索筛选
+        if (searchFilter) {
+            filtered = filtered.filter(space =>
+                space.spaceNumber.toLowerCase().includes(searchFilter) ||
+                (space.carNumber && space.carNumber.toLowerCase().includes(searchFilter))
+            );
+        }
+
+        // 区域标签筛选
+        if (currentZone) {
+            filtered = filtered.filter(space => space.zone === currentZone);
+        }
+
+        displaySpaces(filtered);
+    }
+
+    // 重置筛选
+    function resetFilters() {
+        document.getElementById('filterZone').value = '';
+        document.getElementById('filterStatus').value = '';
+        document.getElementById('searchInput').value = '';
+        currentZone = '';
+        filterSpaces();
+        updateZoneTabs(allSpaces);
+    }
+
+    // 切换视图
+    function switchView(view) {
+        currentView = view;
+
+        // 更新按钮状态
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        // 显示对应视图
+        displaySpaces(getFilteredSpaces());
+    }
+
+    // 获取当前筛选后的车位
+    function getFilteredSpaces() {
+        const zoneFilter = document.getElementById('filterZone').value;
+        const statusFilter = document.getElementById('filterStatus').value;
+        const searchFilter = document.getElementById('searchInput').value.toLowerCase();
+
+        let filtered = allSpaces;
+
+        if (zoneFilter) filtered = filtered.filter(s => s.zone === zoneFilter);
+        if (statusFilter) filtered = filtered.filter(s => s.status === statusFilter);
+        if (searchFilter) filtered = filtered.filter(s =>
+            s.spaceNumber.toLowerCase().includes(searchFilter) ||
+            (s.carNumber && s.carNumber.toLowerCase().includes(searchFilter))
+        );
+        if (currentZone) filtered = filtered.filter(s => s.zone === currentZone);
+
+        return filtered;
+    }
+
+    // 添加车位模态框
+    function showAddModal() {
+        document.getElementById('addModal').style.display = 'flex';
+        document.getElementById('newSpaceNumber').value = '';
+        document.getElementById('newZone').value = 'A区';
+        document.getElementById('newStatus').value = 'FREE';
+        document.getElementById('newCarNumber').value = '';
+        document.getElementById('newCarType').value = '小型车';
+        document.getElementById('occupiedFields').style.display = 'none';
+    }
+
+    function closeAddModal() {
+        document.getElementById('addModal').style.display = 'none';
+    }
+
+    // 状态变化显示/隐藏车牌字段
+    document.getElementById('newStatus').addEventListener('change', function() {
+        document.getElementById('occupiedFields').style.display =
+            this.value === 'OCCUPIED' ? 'block' : 'none';
+    });
+
+    // ✅ 修复后的添加车位函数 - 使用POST请求
+    async function addParkingSpace() {
+        const spaceNumber = document.getElementById('newSpaceNumber').value.trim();
+        const zone = document.getElementById('newZone').value;
+        const status = document.getElementById('newStatus').value;
+
+        if (!spaceNumber) {
+            alert('请输入车位编号');
+            return;
+        }
+
+        // 显示加载状态
+        const submitBtn = document.querySelector('#addModal .btn-success');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = '添加中...';
+        submitBtn.disabled = true;
+
+        try {
+            // 先检查车位是否已存在
+            console.log('🔍 检查车位是否已存在...');
+            const existingSpaces = await fetch('/api/parking/spaces').then(r => r.json());
+            const exists = existingSpaces.some(space =>
+                space.spaceNumber === spaceNumber && space.zone === zone
+            );
+
+            if (exists) {
+                alert(`车位 ${spaceNumber} 在 ${zone} 已存在！`);
+                return;
+            }
+
+            // 测试不同的数据格式
+            const testFormats = [
+                // 格式1：最简单
+                { spaceNumber: spaceNumber, zone: zone },
+
+                // 格式2：带status
+                { spaceNumber: spaceNumber, zone: zone, status: status || 'FREE' },
+
+                // 格式3：完整格式
+                {
+                    spaceNumber: spaceNumber,
+                    zone: zone,
+                    status: status || 'FREE',
+                    carNumber: null,
+                    carType: null,
+                    entryTime: null
+                },
+
+                // 格式4：包含createTime
+                {
+                    spaceNumber: spaceNumber,
+                    zone: zone,
+                    status: status || 'FREE',
+                    carNumber: null,
+                    carType: null,
+                    entryTime: null,
+                    createTime: new Date().toISOString()
+                }
+            ];
+
+            // 如果是占用状态，调整数据
+            if (status === 'OCCUPIED') {
+                const carNumber = document.getElementById('newCarNumber').value.trim();
+                const carType = document.getElementById('newCarType').value;
+
+                if (!carNumber) {
+                    alert('请输入车牌号');
+                    return;
+                }
+
+                // 更新所有格式的数据
+                testFormats.forEach(format => {
+                    format.carNumber = carNumber;
+                    format.carType = carType;
+                    format.entryTime = new Date().toISOString();
+                });
+            }
+
+            console.log('🧪 准备测试以下格式:');
+            testFormats.forEach((format, index) => {
+                console.log(`格式${index + 1}:`, JSON.stringify(format));
+            });
+
+            let lastError;
+
+            // 依次尝试每种格式
+            for (let i = 0; i < testFormats.length; i++) {
+                console.log(`\n🚀 尝试格式 ${i + 1}...`);
+
+                try {
+                    const response = await fetch('/api/parking/spaces/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(testFormats[i])
+                    });
+
+                    const responseText = await response.text();
+                    console.log(`📡 响应状态: ${response.status}`);
+                    console.log(`📄 响应内容: ${responseText}`);
+
+                    if (response.ok) {
+                        console.log(`✅ 格式 ${i + 1} 成功!`);
+                        alert('✅ 车位添加成功！');
+
+                        closeAddModal();
+                        await loadParkingSpaces();
+                        return;
+                    } else {
+                        // 尝试解析错误信息
+                        try {
+                            const errorJson = JSON.parse(responseText);
+                            console.log(`❌ 错误详情:`, errorJson);
+                            lastError = errorJson.message || errorJson.error || responseText;
+                        } catch {
+                            lastError = responseText;
+                        }
+
+                        console.log(`❌ 格式 ${i + 1} 失败:`, lastError);
+
+                        // 如果是400错误，继续尝试下一个格式
+                        if (response.status === 400) {
+                            continue;
+                        }
+
+                        // 其他错误直接抛出
+                        throw new Error(`添加失败 (${response.status}): ${lastError}`);
+                    }
+                } catch (error) {
+                    console.error(`💥 格式 ${i + 1} 异常:`, error);
+                    lastError = error;
+
+                    // 网络错误或其他异常，直接跳出
+                    break;
+                }
+            }
+
+            // 所有格式都失败
+            throw new Error(`所有格式都失败。最后错误: ${lastError?.message || lastError}`);
+
+        } catch (error) {
+            console.error('❌ 添加车位失败:', error);
+            alert(`添加车位失败:\n${error.message}`);
+        } finally {
+            // 恢复按钮状态
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+    // 编辑车位
+    async function editSpace(spaceId) {
+        const space = allSpaces.find(s => s.id === spaceId);
+        if (!space) return;
+
+        document.getElementById('editSpaceId').value = space.id;
+        document.getElementById('editSpaceNumber').value = space.spaceNumber;
+        document.getElementById('editZone').value = space.zone;
+        document.getElementById('editStatus').value = space.status;
+        document.getElementById('editCarNumber').value = space.carNumber || '';
+        document.getElementById('editCarType').value = space.carType || '小型车';
+
+        toggleEditCarFields();
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function toggleEditCarFields() {
+        const status = document.getElementById('editStatus').value;
+        document.getElementById('editOccupiedFields').style.display =
+            status === 'OCCUPIED' ? 'block' : 'none';
+    }
+
+    // 更新车位
+    async function updateParkingSpace() {
+        const spaceId = document.getElementById('editSpaceId').value;
+        const zone = document.getElementById('editZone').value;
+        const status = document.getElementById('editStatus').value;
+        const carNumber = document.getElementById('editCarNumber').value.trim();
+        const carType = document.getElementById('editCarType').value;
+
+        try {
+            // 创建更新数据
+            const updateData = {
+                id: spaceId,
+                zone: zone,
+                status: status
+            };
+
+            if (status === 'OCCUPIED') {
+                if (!carNumber) {
+                    alert('占用状态需要输入车牌号');
+                    return;
+                }
+                updateData.carNumber = carNumber;
+                updateData.carType = carType;
+                updateData.entryTime = new Date().toISOString();
+            } else {
+                updateData.carNumber = '';
+                updateData.carType = '';
+                updateData.entryTime = null;
+            }
+
+            // 使用PUT请求更新
+            const response = await fetch('/api/parking/spaces/update', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updateData)
+            });
+
+            if (!response.ok) {
+                throw new Error(`更新失败: ${response.status}`);
+            }
+
+            const result = await response.text();
+            alert(result || '更新成功');
+
+            closeEditModal();
+            await loadParkingSpaces();
+
+        } catch (error) {
+            console.error('更新车位失败:', error);
+            alert('更新失败: ' + error.message);
+        }
+    }
+
+    // 删除车位
+    async function deleteParkingSpace() {
+        const spaceId = document.getElementById('editSpaceId').value;
+
+        if (!confirm('确定要删除这个车位吗？此操作不可恢复！')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/parking/spaces/${spaceId}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+                throw new Error(`删除失败: ${response.status}`);
+            }
+
+            const result = await response.text();
+            alert(result || '删除成功');
+
+            closeEditModal();
+            await loadParkingSpaces();
+
+        } catch (error) {
+            console.error('删除车位失败:', error);
+            alert('删除失败: ' + error.message);
+        }
+    }
+
+    // 占用车位
+    async function occupySpace(spaceId) {
+        const carNumber = prompt('请输入车牌号：');
+        if (!carNumber) return;
+
+        const carType = prompt('请输入车型（小型车/大型车）：', '小型车');
+        if (!carType) return;
+
+        try {
+            // 分配车位
+            const response = await fetch(`/api/parking/assign-space?carNumber=${encodeURIComponent(carNumber)}&spaceNumber=${findSpaceNumber(spaceId)}`);
+            const result = await response.text();
+            alert(result);
+
+            await loadParkingSpaces();
+
+        } catch (error) {
+            console.error('占用车位失败:', error);
+            alert('占用失败: ' + error.message);
+        }
+    }
+
+    // 释放车位
+    async function freeSpace(spaceId, spaceNumber) {
+        if (!confirm('确定要释放这个车位吗？')) {
+            return;
+        }
+
+        try {
+            // 查找对应的停车记录
+            const recordsResponse = await fetch('/api/parking/active-vehicles');
+            const activeVehicles = await recordsResponse.json();
+            const space = allSpaces.find(s => s.id === spaceId);
+
+            if (space && space.carNumber) {
+                // 车辆出场
+                await fetch(`/api/parking/exit?carNumber=${encodeURIComponent(space.carNumber)}`);
+                alert(`车位 ${spaceNumber} 已释放，车辆 ${space.carNumber} 已出场`);
+            } else {
+                // 直接释放车位
+                const updateData = {
+                    id: spaceId,
+                    status: 'FREE',
+                    carNumber: '',
+                    carType: '',
+                    entryTime: null
+                };
+
+                const response = await fetch('/api/parking/spaces/update', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (response.ok) {
+                    alert(`车位 ${spaceNumber} 已释放`);
+                } else {
+                    throw new Error('释放失败');
+                }
+            }
+
+            await loadParkingSpaces();
+
+        } catch (error) {
+            console.error('释放车位失败:', error);
+            alert('释放失败: ' + error.message);
+        }
+    }
+
+    // 根据ID查找车位编号
+    function findSpaceNumber(spaceId) {
+        const space = allSpaces.find(s => s.id === spaceId);
+        return space ? space.spaceNumber : '';
+    }
+
+    // 格式化时间
+    function formatTime(dateTimeString) {
+        if (!dateTimeString) return '';
+        const date = new Date(dateTimeString);
+        return date.toLocaleString('zh-CN', {
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    // 退出登录
+    async function logout() {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST'
+            });
+            window.location.href = '/login.html';
+        } catch (error) {
+            console.error('退出失败:', error);
+            alert('退出失败，请重试');
+        }
+    }
+</script>
+</body>
+</html>

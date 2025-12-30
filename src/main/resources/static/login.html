@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车场登录</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 350px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #409EFF;
+            box-shadow: 0 0 0 3px rgba(64, 158, 255, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #337ecc;
+        }
+
+        .btn-login:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: #f56c6c;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            min-height: 20px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .test-info {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .test-info p {
+            margin: 8px 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-msg {
+            color: #67C23A;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="logo">🚗</div>
+    <h2>停车场管理系统</h2>
+
+    <form id="loginForm">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="username" placeholder="请输入用户名" value="admin">
+        </div>
+
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" placeholder="请输入密码" value="123456">
+        </div>
+
+        <button type="button" class="btn-login" onclick="doLogin()">
+            <span id="loginBtnText">登录</span>
+            <span id="loginLoading" class="loading" style="display:none;"></span>
+        </button>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+
+        <div class="test-info">
+            <p><strong>测试账号：</strong></p>
+            <p>管理员：admin / 123456</p>
+            <p>普通用户：jiang / 123456</p>
+        </div>
+    </form>
+</div>
+
+<script>
+    // 回车键登录
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            doLogin();
+        }
+    });
+
+    // 输入框聚焦时清空错误信息
+    document.getElementById('username').addEventListener('focus', clearMessages);
+    document.getElementById('password').addEventListener('focus', clearMessages);
+
+    function clearMessages() {
+        document.getElementById('errorMsg').textContent = '';
+        document.getElementById('successMsg').textContent = '';
+    }
+
+    // 登录函数
+    async function doLogin() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+        const loginBtn = document.querySelector('.btn-login');
+        const loginBtnText = document.getElementById('loginBtnText');
+        const loginLoading = document.getElementById('loginLoading');
+
+        // 清空消息
+        errorMsg.textContent = '';
+        successMsg.textContent = '';
+
+        if (!username || !password) {
+            errorMsg.textContent = '用户名和密码不能为空';
+            return;
+        }
+
+        // 显示加载状态
+        loginBtn.disabled = true;
+        loginBtnText.textContent = '登录中...';
+        loginLoading.style.display = 'inline-block';
+
+        try {
+            console.log('🔐 开始登录...');
+
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                credentials: 'include', // 关键：包含Cookie
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const result = await response.json();
+            console.log('📨 登录响应:', result);
+
+            // 检查响应头中的Cookie
+            const setCookie = response.headers.get('Set-Cookie');
+            if (setCookie) {
+                console.log('🍪 服务器设置了Cookie:', setCookie);
+            }
+
+            if (result.code === 200) {
+                successMsg.textContent = '登录成功！正在跳转...';
+                console.log('✅ 登录成功，用户:', result.data.username);
+
+                // 等待1秒后跳转
+                setTimeout(() => {
+                    window.location.href = '/home.html';
+                }, 1000);
+
+            } else {
+                errorMsg.textContent = result.msg || '登录失败';
+                console.error('❌ 登录失败:', result.msg);
+            }
+        } catch (error) {
+            console.error('💥 登录异常:', error);
+            errorMsg.textContent = '网络错误，请检查服务是否运行';
+        } finally {
+            // 恢复按钮状态
+            loginBtn.disabled = false;
+            loginBtnText.textContent = '登录';
+            loginLoading.style.display = 'none';
+        }
+    }
+
+    // 页面加载时检查是否已登录
+    window.onload = async function() {
+        try {
+            const response = await fetch('/api/auth/check', {
+                credentials: 'include'
+            });
+            const result = await response.json();
+
+            if (result.code === 200 && result.data === true) {
+                // 如果已登录，直接跳转到首页
+                console.log('✅ 检测到已登录，自动跳转到首页');
+                window.location.href = '/home.html';
+            }
+        } catch (error) {
+            console.log('未登录状态，显示登录页面');
+        }
+    };
+</script>
+</body>
+</html>

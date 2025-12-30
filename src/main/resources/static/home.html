@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车场管理系统 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .logo span {
+            color: #667eea;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-menu a {
+            color: #666;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu a:hover {
+            background: #f0f0f0;
+        }
+
+        .nav-menu a.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .welcome {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: #ff3742;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .user-detail {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .user-detail p {
+            margin: 8px 0;
+        }
+
+        .quick-links {
+            list-style: none;
+        }
+
+        .quick-links li {
+            margin: 10px 0;
+        }
+
+        .quick-links a {
+            display: block;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .quick-links a:hover {
+            background: #e9ecef;
+            color: #409EFF;
+        }
+
+        .system-info {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .system-info p {
+            margin: 8px 0;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .login-prompt {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+        }
+
+        .login-prompt a {
+            color: #409EFF;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div id="content">
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span>🚗</span> 停车场管理系统
+            </div>
+            <div class="nav-menu">
+                <a href="/home.html" class="active">🏠 首页</a>
+                <a href="/index.html">📝 停车记录</a>
+                <a href="/dashboard.html">📊 数据看板</a>
+                <a href="/parking-space.html">🅿️ 车位管理</a>
+                <a href="/fee-management.html">💰 收费管理</a>
+            </div>
+        </div>
+        <div class="user-info">
+            <div class="welcome" id="welcome">
+                加载中...
+                <span id="loading" class="loading" style="display:none;"></span>
+            </div>
+            <button class="btn-logout" onclick="doLogout()">退出登录</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="dashboard">
+            <div class="card">
+                <h2>👤 用户信息</h2>
+                <div id="userInfo">加载用户信息...</div>
+            </div>
+
+            <div class="card">
+                <h2>🚀 快速导航</h2>
+                <ul class="quick-links">
+                    <li><a href="/index.html">📝 停车记录管理</a></li>
+                    <li><a href="/dashboard.html">📊 数据看板</a></li>
+                    <li><a href="/parking-space.html">🅿️ 车位管理</a></li>
+                    <li><a href="/fee-management.html">💰 收费管理</a></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>ℹ️ 系统信息</h2>
+                <div class="system-info">
+                    <p>版本：停车场管理系统 v1.0</p>
+                    <p>技术栈：Spring Boot + MySQL + HTML/CSS/JS</p>
+                    <p>开发目标：小型停车场快速落地，登录即操作</p>
+                    <p>当前时间：<span id="currentTime"></span></p>
+                    <p>服务状态：<span id="serviceStatus">检查中...</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2024 停车场管理系统 | 登录即操作，快速落地
+    </div>
+</div>
+
+<div id="loginPrompt" style="display:none;">
+    <div class="login-prompt">
+        <h2>请先登录</h2>
+        <p>您需要登录后才能访问停车场管理系统</p>
+        <p><a href="/login.html">点击前往登录页面</a></p>
+    </div>
+</div>
+
+<script>
+    // 全局状态
+    let isChecking = false;
+    let userData = null;
+
+    // 获取当前登录用户信息
+    async function loadUserInfo() {
+        try {
+            console.log('🔍 正在获取用户信息...');
+            showLoading(true);
+
+            const response = await fetch('/api/auth/current', {
+                method: 'GET',
+                credentials: 'include', // 🔥 关键修复：包含Cookie
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+            console.log('📨 用户信息响应:', result);
+
+            if (result.code === 200 && result.data) {
+                userData = result.data;
+
+                // 更新页面显示
+                document.getElementById('welcome').innerHTML =
+                    `欢迎您，<strong>${userData.realName || userData.username}</strong>`;
+
+                document.getElementById('userInfo').innerHTML = `
+                    <div class="user-detail">
+                        <p><strong>用户名：</strong>${userData.username}</p>
+                        <p><strong>姓名：</strong>${userData.realName || '未设置'}</p>
+                        <p><strong>角色：</strong>${userData.role === 'admin' ? '管理员 👑' : '普通用户 👤'}</p>
+                        <p><strong>登录时间：</strong>${new Date().toLocaleString('zh-CN')}</p>
+                    </div>
+                `;
+
+                showContent();
+                showLoading(false);
+                return true;
+            } else {
+                console.log('❌ 未登录或获取用户信息失败:', result.msg);
+                showLoginPrompt();
+                showLoading(false);
+                return false;
+            }
+        } catch (error) {
+            console.error('💥 获取用户信息失败:', error);
+            showLoginPrompt();
+            showLoading(false);
+            return false;
+        }
+    }
+
+    // 显示内容（已登录状态）
+    function showContent() {
+        document.getElementById('content').style.display = 'block';
+        document.getElementById('loginPrompt').style.display = 'none';
+    }
+
+    // 显示登录提示（未登录状态）
+    function showLoginPrompt() {
+        document.getElementById('content').style.display = 'none';
+        document.getElementById('loginPrompt').style.display = 'block';
+    }
+
+    // 显示/隐藏加载动画
+    function showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'inline-block' : 'none';
+    }
+
+    // 检查登录状态
+    async function checkLoginStatus() {
+        if (isChecking) return;
+
+        isChecking = true;
+        try {
+            console.log('🔐 检查登录状态...');
+
+            const response = await fetch('/api/auth/check', {
+                method: 'GET',
+                credentials: 'include', // 🔥 关键修复：包含Cookie
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+            console.log('📨 登录状态响应:', result);
+
+            if (result.code === 200 && result.data === true) {
+                // 已登录，加载用户信息
+                await loadUserInfo();
+            } else {
+                // 未登录
+                showLoginPrompt();
+            }
+        } catch (error) {
+            console.error('💥 检查登录状态失败:', error);
+            showLoginPrompt();
+        } finally {
+            isChecking = false;
+        }
+    }
+
+    // 退出登录
+    async function doLogout() {
+        if (!confirm('确定要退出登录吗？')) {
+            return;
+        }
+
+        try {
+            showLoading(true);
+
+            const response = await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include' // 🔥 关键修复：包含Cookie
+            });
+
+            const result = await response.json();
+            console.log('🚪 退出登录响应:', result);
+
+            if (result.code === 200) {
+                alert('退出成功！');
+                // 清除本地数据
+                userData = null;
+                // 跳转到登录页
+                window.location.href = '/login.html';
+            } else {
+                alert('退出失败: ' + (result.msg || '未知错误'));
+            }
+        } catch (error) {
+            console.error('💥 退出登录失败:', error);
+            alert('退出失败，请检查网络连接');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    // 检查服务状态
+    async function checkServiceStatus() {
+        try {
+            const response = await fetch('/api/auth/health', {
+                credentials: 'include'
+            });
+            const result = await response.json();
+
+            if (result.code === 200) {
+                document.getElementById('serviceStatus').innerHTML =
+                    '<span style="color:#67C23A;">✅ 正常运行</span>';
+            } else {
+                document.getElementById('serviceStatus').innerHTML =
+                    '<span style="color:#F56C6C;">⚠️ 服务异常</span>';
+            }
+        } catch (error) {
+            document.getElementById('serviceStatus').innerHTML =
+                '<span style="color:#F56C6C;">❌ 连接失败</span>';
+        }
+    }
+
+    // 更新当前时间
+    function updateCurrentTime() {
+        const now = new Date();
+        document.getElementById('currentTime').textContent =
+            now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+    }
+
+    // 自动刷新用户信息（可选）
+    function startAutoRefresh() {
+        // 每30秒检查一次登录状态
+        setInterval(async () => {
+            if (userData) {
+                await checkLoginStatus();
+            }
+        }, 30000);
+
+        // 每5秒更新时间
+        setInterval(updateCurrentTime, 5000);
+
+        // 每分钟检查服务状态
+        setInterval(checkServiceStatus, 60000);
+    }
+
+    // 初始化
+    window.onload = async function() {
+        console.log('🚀 停车场管理系统 - 首页初始化');
+
+        // 先更新当前时间
+        updateCurrentTime();
+
+        // 检查服务状态
+        await checkServiceStatus();
+
+        // 检查登录状态
+        await checkLoginStatus();
+
+        // 启动自动刷新
+        startAutoRefresh();
+
+        console.log('✅ 首页初始化完成');
+    };
+
+    // 全局错误处理
+    window.addEventListener('error', function(event) {
+        console.error('🚨 页面错误:', event.error);
+    });
+</script>
+</body>
+</html>

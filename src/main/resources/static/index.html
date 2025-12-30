@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>停车记录管理 - 停车场管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-menu a {
+            color: #666;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+
+        .nav-menu a.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        .user-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            padding: 5px 15px;
+            background: #f56c6c;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin: 0 0 20px 0;
+            font-size: 20px;
+        }
+
+        .operations {
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            margin-right: 10px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #337ecc;
+        }
+
+        .btn-secondary {
+            background: #67C23A;
+        }
+
+        .btn-secondary:hover {
+            background: #5daf34;
+        }
+
+        .quick-entry {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-group input, .input-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #409EFF;
+        }
+
+        .record-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .record-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .record-item:hover {
+            background: #f8f9fa;
+        }
+
+        .record-item:last-child {
+            border-bottom: none;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-number {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .record-detail {
+            color: #666;
+            font-size: 12px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .record-fee {
+            font-weight: bold;
+            font-size: 16px;
+            color: #f56c6c;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .record-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-left: 10px;
+        }
+
+        .status-in {
+            background: #409EFF;
+            color: white;
+        }
+
+        .status-out {
+            background: #67C23A;
+            color: white;
+        }
+
+        .login-prompt {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+        }
+
+        .login-prompt a {
+            color: #409EFF;
+            text-decoration: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .input-group input, .input-group select {
+                width: 100%;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .record-fee {
+                text-align: left;
+                width: 100%;
+            }
+        }
+
+        /* 收费规则样式 */
+        .fee-rules {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .fee-rules p {
+            margin: 3px 0;
+        }
+
+        .fee-rules strong {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<!-- 头部 -->
+<div class="header">
+    <div class="header-left">
+        <h1 style="margin:0; font-size:18px;">停车记录管理</h1>
+        <div class="nav-menu">
+            <a href="/home.html">🏠 首页</a>
+            <a href="/index.html" class="active">📝 停车记录</a>
+            <a href="/dashboard.html">📊 数据看板</a>
+            <a href="/parking-space.html">🅿️ 车位管理</a>
+            <a href="/fee-management.html">💰 收费管理</a>
+        </div>
+    </div>
+    <div>
+        <span class="user-info" id="username">未登录</span>
+        <button class="btn-logout" onclick="logout()">退出</button>
+    </div>
+</div>
+
+<!-- 内容区域 -->
+<div id="content">
+    <div class="container">
+        <!-- 操作区域 -->
+        <div class="card">
+            <div class="operations">
+                <button class="btn" onclick="quickEntry()">🚗 快速入场登记</button>
+                <button class="btn btn-secondary" onclick="listRecords()">🔍 查询所有记录</button>
+            </div>
+
+            <div class="quick-entry">
+                <h3 style="margin-top:0; margin-bottom:15px;">快速入场</h3>
+                <div class="input-group">
+                    <input type="text" id="carNumber" placeholder="请输入车牌号，如：京A12345">
+                    <select id="carType">
+                        <option value="小型车">小型车</option>
+                        <option value="大型车">大型车</option>
+                    </select>
+                    <button class="btn" onclick="doQuickEntry()">确认入场</button>
+                </div>
+                <p style="font-size:12px; color:#999; margin-top:10px;">
+                    提示：车牌号会自动处理大小写和空格，支持各种格式输入
+                </p>
+            </div>
+        </div>
+
+        <!-- 记录展示区域 -->
+        <div class="card">
+            <h3>停车记录列表</h3>
+            <div id="result">
+                <div class="empty-state">
+                    <p>暂无停车记录</p>
+                    <p style="font-size:12px; color:#999;">点击"查询所有记录"按钮加载数据</p>
+                </div>
+            </div>
+
+            <!-- 收费规则说明 -->
+            <div class="fee-rules">
+                <p><strong>收费规则：</strong></p>
+                <p>1. 30分钟内免费</p>
+                <p>2. 新能源汽车首2小时免费</p>
+                <p>3. 日间(7:00-22:00)：首小时5元，之后每15分钟1.5元</p>
+                <p>4. 夜间(22:00-7:00)：按次10元</p>
+                <p>5. 24小时封顶36元</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 登录提示 -->
+<div id="loginPrompt" style="display:none;">
+    <div class="login-prompt">
+        <h2>请先登录</h2>
+        <p>您需要登录后才能管理停车记录</p>
+        <p><a href="/login.html">点击前往登录页面</a></p>
+    </div>
+</div>
+
+<script>
+    // 检查登录状态
+    async function checkLogin() {
+        try {
+            const response = await fetch('/api/auth/check');
+            const result = await response.json();
+
+            if (result.data === true) {
+                // 已登录，加载用户信息
+                await loadUserInfo();
+                document.getElementById('content').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+            } else {
+                // 未登录
+                document.getElementById('content').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('loginPrompt').style.display = 'block';
+        }
+    }
+
+    // 加载用户信息
+    async function loadUserInfo() {
+        try {
+            const response = await fetch('/api/auth/current');
+            const result = await response.json();
+            if (result.code === 200) {
+                const user = result.data;
+                document.getElementById('username').textContent =
+                    `${user.realName || user.username} (${user.role === 'admin' ? '管理员' : '用户'})`;
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error);
+        }
+    }
+
+    // 退出登录
+    async function logout() {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST'
+            });
+            window.location.href = '/login.html';
+        } catch (error) {
+            console.error('退出失败:', error);
+            alert('退出失败，请重试');
+        }
+    }
+
+    // 快速入场
+    async function doQuickEntry() {
+        const carNumber = document.getElementById('carNumber').value.trim();
+        const carType = document.getElementById('carType').value;
+
+        if (!carNumber) {
+            alert('请输入车牌号');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/parking/entry?carNumber=${encodeURIComponent(carNumber)}&carType=${carType}`);
+            const result = await response.text();
+            alert(result);
+            document.getElementById('carNumber').value = '';
+            await listRecords();
+        } catch (error) {
+            console.error('入场失败:', error);
+            alert('入场失败，请检查网络连接');
+        }
+    }
+
+    // 快速入场（按钮）
+    async function quickEntry() {
+        document.getElementById('carNumber').focus();
+    }
+
+    // 查询所有记录
+    async function listRecords() {
+        try {
+            const response = await fetch('/api/parking/list');
+            const data = await response.json();
+
+            let html = '';
+
+            if (data.length === 0) {
+                html = '<div class="empty-state"><p>暂无停车记录</p></div>';
+            } else {
+                html = '<ul class="record-list">';
+                data.forEach(record => {
+                    const entryTime = record.entryTime ?
+                        new Date(record.entryTime).toLocaleString() : '未记录';
+                    const exitTime = record.exitTime ?
+                        new Date(record.exitTime).toLocaleString() : '未出场';
+                    const status = record.exitTime ? '已出场' : '入场中';
+                    const statusClass = record.exitTime ? 'status-out' : 'status-in';
+
+                    html += `
+                            <li class="record-item">
+                                <div class="record-info">
+                                    <div class="record-number">
+                                        ${record.carNumber}
+                                        <span class="record-status ${statusClass}">${status}</span>
+                                    </div>
+                                    <div class="record-detail">
+                                        <span>车型：${record.carType}</span>
+                                        <span>入场：${entryTime}</span>
+                                        ${record.exitTime ? `<span>出场：${exitTime}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="record-fee">
+                                    ${record.parkingFee ? record.parkingFee + '元' : '未结算'}
+                                </div>
+                            </li>
+                        `;
+                });
+                html += '</ul>';
+            }
+
+            document.getElementById('result').innerHTML = html;
+        } catch (error) {
+            console.error('查询失败:', error);
+            document.getElementById('result').innerHTML =
+                '<div class="empty-state"><p style="color:#f56c6c;">查询失败，请稍后重试</p></div>';
+        }
+    }
+
+    // 页面加载时检查登录状态
+    window.onload = checkLogin;
+
+    // 支持回车键快速入场
+    document.getElementById('carNumber').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            doQuickEntry();
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据看板 - 停车场管理系统</title>
+    <!-- 引入ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-menu a {
+            color: #666;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .nav-menu a.active {
+            background: #409EFF;
+            color: white;
+        }
+
+        .user-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            padding: 5px 15px;
+            background: #f56c6c;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        /* 操作区域 */
+        .actions {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-refresh {
+            padding: 8px 20px;
+            background: #409EFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-refresh:hover {
+            background: #337ecc;
+        }
+
+        .refresh-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 数据卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-card:nth-child(1) { border-left: 4px solid #409EFF; }
+        .stat-card:nth-child(2) { border-left: 4px solid #67C23A; }
+        .stat-card:nth-child(3) { border-left: 4px solid #E6A23C; }
+        .stat-card:nth-child(4) { border-left: 4px solid #F56C6C; }
+
+        .stat-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 图表区域 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+
+        /* 详细数据表格 */
+        .data-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .table-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            color: #666;
+            font-weight: normal;
+            border-bottom: 1px solid #eee;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .trend-up {
+            color: #67C23A;
+        }
+
+        .trend-down {
+            color: #F56C6C;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 登录提示 */
+        .login-prompt {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+        }
+
+        .login-prompt a {
+            color: #409EFF;
+            text-decoration: none;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 头部 -->
+<div class="header">
+    <div class="header-left">
+        <h1 style="margin:0; font-size:18px;">数据看板</h1>  <!-- 修改标题 -->
+        <div class="nav-menu">
+            <a href="/home.html">🏠 首页</a>
+            <a href="/index.html">📝 停车记录</a>  <!-- 移除 active 类 -->
+            <a href="/dashboard.html" class="active">📊 数据看板</a>  <!-- 添加 active 类 -->
+            <a href="/parking-space.html">🅿️ 车位管理</a>
+            <a href="/fee-management.html">💰 收费管理</a>
+        </div>
+    </div>
+    <div>
+        <span class="user-info" id="username">未登录</span>
+        <button class="btn-logout" onclick="logout()">退出</button>
+    </div>
+</div>
+
+<!-- 内容区域 -->
+<div id="content">
+    <div class="container">
+        <!-- 操作区域 -->
+        <div class="actions">
+            <button class="btn-refresh" onclick="refreshData()">
+                <span id="refreshBtnText">🔄 刷新数据</span>
+                <span id="refreshLoading" class="loading" style="display:none;"></span>
+            </button>
+            <div class="refresh-time">
+                最后刷新: <span id="lastRefreshTime">--</span>
+            </div>
+        </div>
+
+        <!-- 数据卡片 -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-title">🅿️ 总车位数</div>
+                <div class="stat-value" id="totalSpaces">--</div>
+                <div class="stat-desc">停车场总容量</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">🚗 已占用车位</div>
+                <div class="stat-value" id="occupiedSpaces">--</div>
+                <div class="stat-desc">占用率: <span id="occupancyRate">--</span>%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">✅ 空闲车位</div>
+                <div class="stat-value" id="freeSpaces">--</div>
+                <div class="stat-desc">可供使用</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">💰 今日收入</div>
+                <div class="stat-value" id="todayIncome">--</div>
+                <div class="stat-desc">入场: <span id="todayEntries">--</span> 辆 | 出场: <span id="todayExits">--</span> 辆</div>
+            </div>
+        </div>
+
+        <!-- 图表区域 -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">车位占用情况</div>
+                <div id="parkingChart" class="chart-container"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">今日收入构成</div>
+                <div id="incomeChart" class="chart-container"></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">车辆类型分布</div>
+                <div id="vehicleChart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- 详细数据表格 -->
+        <div class="data-table">
+            <div class="table-title">📈 近期数据趋势</div>
+            <table id="trendTable">
+                <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>入场车辆</th>
+                    <th>出场车辆</th>
+                    <th>收入(元)</th>
+                    <th>占用率</th>
+                </tr>
+                </thead>
+                <tbody id="trendTableBody">
+                <tr>
+                    <td colspan="5" style="text-align:center; color:#999;">加载中...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 登录提示 -->
+<div id="loginPrompt" style="display:none;">
+    <div class="login-prompt">
+        <h2>请先登录</h2>
+        <p>您需要登录后才能查看数据看板</p>
+        <p><a href="/login.html">点击前往登录页面</a></p>
+    </div>
+</div>
+
+<script>
+    // 全局变量
+    let parkingChartInstance = null;
+    let incomeChartInstance = null;
+    let vehicleChartInstance = null;
+
+    // 页面加载时检查登录状态并加载数据
+    window.onload = async function() {
+        await checkLoginStatus();
+        if (await isLoggedIn()) {
+            await loadDashboardData();
+            // 启动自动刷新（每60秒）
+            setInterval(async () => {
+                if (await isLoggedIn()) {
+                    await loadDashboardData();
+                }
+            }, 60000);
+        }
+    };
+
+    // 检查登录状态
+    async function checkLoginStatus() {
+        try {
+            const response = await fetch('/api/auth/check');
+            const result = await response.json();
+
+            if (result.data === true) {
+                // 已登录，加载用户信息
+                await loadUserInfo();
+                document.getElementById('content').style.display = 'block';
+                document.getElementById('loginPrompt').style.display = 'none';
+            } else {
+                // 未登录
+                document.getElementById('content').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'block';
+            }
+        } catch (error) {
+            document.getElementById('content').style.display = 'none';
+            document.getElementById('loginPrompt').style.display = 'block';
+        }
+    }
+
+    // 检查是否登录
+    async function isLoggedIn() {
+        try {
+            const response = await fetch('/api/auth/check');
+            const result = await response.json();
+            return result.data === true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    // 加载用户信息
+    async function loadUserInfo() {
+        try {
+            const response = await fetch('/api/auth/current');
+            const result = await response.json();
+            if (result.code === 200) {
+                const user = result.data;
+                document.getElementById('username').textContent =
+                    `${user.realName || user.username} (${user.role === 'admin' ? '管理员' : '用户'})`;
+            }
+        } catch (error) {
+            console.error('获取用户信息失败:', error);
+        }
+    }
+
+    // 加载数据看板数据
+    async function loadDashboardData() {
+        try {
+            // 显示加载状态
+            showLoading(true);
+
+            // 获取概览数据
+            const summaryResponse = await fetch('/api/dashboard/summary');
+            const summaryResult = await summaryResponse.json();
+
+            if (summaryResult.code === 200) {
+                updateStatsCards(summaryResult.data);
+            }
+
+            // 获取图表数据
+            const chartResponse = await fetch('/api/dashboard/chart');
+            const chartResult = await chartResponse.json();
+
+            if (chartResult.code === 200) {
+                renderCharts(chartResult.data);
+            }
+
+            // 更新趋势数据
+            updateTrendData();
+
+            // 更新刷新时间
+            updateRefreshTime();
+
+        } catch (error) {
+            console.error('加载数据失败:', error);
+            showError('加载数据失败');
+        } finally {
+            // 隐藏加载状态
+            showLoading(false);
+        }
+    }
+
+    // 更新数据卡片
+    function updateStatsCards(data) {
+        document.getElementById('totalSpaces').textContent = data.totalSpaces || 0;
+        document.getElementById('occupiedSpaces').textContent = data.occupiedSpaces || 0;
+        document.getElementById('freeSpaces').textContent = data.freeSpaces || 0;
+
+        // 格式化金额
+        const todayIncome = data.todayIncome || 0;
+        document.getElementById('todayIncome').textContent =
+            typeof todayIncome === 'number' ? '¥' + todayIncome.toFixed(2) : '¥0.00';
+
+        document.getElementById('occupancyRate').textContent =
+            data.occupancyRate ? data.occupancyRate.toFixed(1) : '0.0';
+
+        document.getElementById('todayEntries').textContent = data.todayEntries || 0;
+        document.getElementById('todayExits').textContent = data.todayExits || 0;
+    }
+
+    // 渲染图表
+    function renderCharts(data) {
+        // 1. 车位占用环形图
+        renderParkingChart(data.parkingChart);
+
+        // 2. 收入构成饼图
+        renderIncomeChart(data.incomeChart);
+
+        // 3. 车辆类型柱状图
+        renderVehicleChart(data.vehicleTypeChart);
+    }
+
+    // 渲染车位占用环形图
+    function renderParkingChart(data) {
+        if (!data || !parkingChartInstance) return;
+
+        const chartDom = document.getElementById('parkingChart');
+        if (!parkingChartInstance) {
+            parkingChartInstance = echarts.init(chartDom);
+        }
+
+        const option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left',
+                top: 'center'
+            },
+            series: [
+                {
+                    name: '车位状态',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: false,
+                        position: 'center'
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: '16',
+                            fontWeight: 'bold'
+                        }
+                    },
+                    labelLine: {
+                        show: false
+                    },
+                    data: [
+                        { value: data.occupied || 0, name: '已占用', itemStyle: { color: '#F56C6C' } },
+                        { value: data.free || 0, name: '空闲', itemStyle: { color: '#67C23A' } }
+                    ]
+                }
+            ]
+        };
+
+        parkingChartInstance.setOption(option);
+    }
+
+    // 渲染收入构成饼图
+    function renderIncomeChart(data) {
+        if (!data || !incomeChartInstance) return;
+
+        const chartDom = document.getElementById('incomeChart');
+        if (!incomeChartInstance) {
+            incomeChartInstance = echarts.init(chartDom);
+        }
+
+        const option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: ¥{c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                right: 'right',
+                top: 'center'
+            },
+            series: [
+                {
+                    name: '收入构成',
+                    type: 'pie',
+                    radius: '65%',
+                    center: ['40%', '50%'],
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    data: [
+                        { value: data['小型车'] || 0, name: '小型车', itemStyle: { color: '#409EFF' } },
+                        { value: data['大型车'] || 0, name: '大型车', itemStyle: { color: '#E6A23C' } }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }
+            ]
+        };
+
+        incomeChartInstance.setOption(option);
+    }
+
+    // 渲染车辆类型柱状图
+    function renderVehicleChart(data) {
+        if (!data || !vehicleChartInstance) return;
+
+        const chartDom = document.getElementById('vehicleChart');
+        if (!vehicleChartInstance) {
+            vehicleChartInstance = echarts.init(chartDom);
+        }
+
+        const option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: ['小型车', '大型车'],
+                axisLabel: {
+                    color: '#666'
+                }
+            },
+            yAxis: {
+                type: 'value',
+                axisLabel: {
+                    color: '#666',
+                    formatter: '{value} 辆'
+                }
+            },
+            series: [
+                {
+                    name: '车辆数量',
+                    type: 'bar',
+                    barWidth: '60%',
+                    data: [
+                        {
+                            value: data['小型车'] || 0,
+                            itemStyle: { color: '#409EFF' }
+                        },
+                        {
+                            value: data['大型车'] || 0,
+                            itemStyle: { color: '#E6A23C' }
+                        }
+                    ],
+                    label: {
+                        show: true,
+                        position: 'top',
+                        color: '#333'
+                    }
+                }
+            ]
+        };
+
+        vehicleChartInstance.setOption(option);
+    }
+
+    // 更新趋势数据（模拟）
+    function updateTrendData() {
+        // 模拟数据
+        const trendData = [
+            { date: '08:00', entries: 15, exits: 8, income: 240, occupancy: 65 },
+            { date: '10:00', entries: 28, exits: 20, income: 520, occupancy: 73 },
+            { date: '12:00', entries: 42, exits: 35, income: 980, occupancy: 80 },
+            { date: '14:00', entries: 38, exits: 30, income: 760, occupancy: 88 },
+            { date: '16:00', entries: 52, exits: 48, income: 1240, occupancy: 92 },
+            { date: '18:00', entries: 25, exits: 32, income: 680, occupancy: 85 }
+        ];
+
+        let html = '';
+        trendData.forEach(item => {
+            html += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.entries}</td>
+                        <td>${item.exits}</td>
+                        <td>¥${item.income}</td>
+                        <td>${item.occupancy}%</td>
+                    </tr>
+                `;
+        });
+
+        document.getElementById('trendTableBody').innerHTML = html;
+    }
+
+    // 刷新数据
+    async function refreshData() {
+        if (await isLoggedIn()) {
+            showLoading(true);
+            await loadDashboardData();
+            showLoading(false);
+        } else {
+            alert('请先登录');
+            window.location.href = '/login.html';
+        }
+    }
+
+    // 显示/隐藏加载状态
+    function showLoading(isLoading) {
+        const refreshBtnText = document.getElementById('refreshBtnText');
+        const refreshLoading = document.getElementById('refreshLoading');
+
+        if (isLoading) {
+            refreshBtnText.textContent = '刷新中...';
+            refreshLoading.style.display = 'inline-block';
+        } else {
+            refreshBtnText.textContent = '🔄 刷新数据';
+            refreshLoading.style.display = 'none';
+        }
+    }
+
+    // 显示错误
+    function showError(message) {
+        const statsGrid = document.getElementById('statsGrid');
+        statsGrid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <p style="color:#f56c6c;">${message}</p>
+                </div>
+            `;
+    }
+
+    // 更新刷新时间
+    function updateRefreshTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('zh-CN', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('lastRefreshTime').textContent = timeString;
+    }
+
+    // 退出登录
+    async function logout() {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST'
+            });
+            window.location.href = '/login.html';
+        } catch (error) {
+            console.error('退出失败:', error);
+            alert('退出失败，请重试');
+        }
+    }
+
+    // 窗口大小变化时重新渲染图表
+    window.addEventListener('resize', function() {
+        if (parkingChartInstance) parkingChartInstance.resize();
+        if (incomeChartInstance) incomeChartInstance.resize();
+        if (vehicleChartInstance) vehicleChartInstance.resize();
+    });
+</script>
+</body>
+</html>
